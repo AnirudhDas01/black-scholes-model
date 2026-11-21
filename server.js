@@ -1,0 +1,20 @@
+const express = require('express');
+
+const app = express();
+
+const PORT = process.env.PORT || 3000;
+
+app.set('view engine', 'ejs');
+app.set('views', __dirname);
+
+app.get('/', (req,res)=>{
+    res.render("index", {
+        name:"Anirudh Das", 
+        age: 25, 
+        is_happy: true
+    })
+})
+
+app.listen(PORT,()=>{ 
+    console.log(`Listening to Port: ${PORT}`);
+})
