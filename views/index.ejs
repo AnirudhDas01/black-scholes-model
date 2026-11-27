@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Black-Scholes Calculator</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.plot.ly/plotly-3.3.0.min.js" charset="utf-8"></script>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
 <main class="mx-auto max-w-5xl space-y-6 px-4 py-8">
@@ -73,8 +74,8 @@
   <!-- GRAPH -->
   <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20">
     <h2 class="mb-4 text-lg font-medium text-slate-100">Option value vs stock price</h2>
-    <div class="relative h-[340px]">
-      <canvas id="chart"></canvas>
+    <div class="relative">
+      <div id="myDiv" class="h-[380px] w-full"></div>
     </div>
     <p class="mt-3 text-xs text-slate-400">Solid: value today. Dashed: payoff at expiry. Vertical lines mark the current price and the strike.</p>
   </section>
@@ -97,6 +98,51 @@
         headers: {'Content-Type': "application/json"},
         body: JSON.stringify(data)
       });
-  })
+  });
+
+  const size = 21;
+  const x = Array.from({ length: size }, (_, i) => i - 10);
+  const y = Array.from({ length: size }, (_, i) => i - 10);
+  const z = y.map((yv) =>
+    x.map((xv) => Math.sin(Math.sqrt(xv * xv + yv * yv) / 2.5))
+  );
+
+  const plotData = [{
+    type: 'surface',
+    x,
+    y,
+    z,
+    showscale: false,
+    colorscale: [
+      [0, '#0f172a'],
+      [0.35, '#065f46'],
+      [0.7, '#10b981'],
+      [1, '#6ee7b7']
+    ]
+  }];
+
+  const axisStyle = {
+    backgroundcolor: '#020617',
+    showbackground: true,
+    gridcolor: '#1e293b',
+    zerolinecolor: '#334155',
+    linecolor: '#334155',
+    tickfont: { color: '#94a3b8', size: 11 },
+    title: { font: { color: '#cbd5e1', size: 12 } }
+  };
+
+  const layout = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    margin: { l: 0, r: 0, b: 0, t: 0 },
+    scene: {
+      xaxis: { ...axisStyle, title: { ...axisStyle.title, text: 'X' } },
+      yaxis: { ...axisStyle, title: { ...axisStyle.title, text: 'Y' } },
+      zaxis: { ...axisStyle, title: { ...axisStyle.title, text: 'Z' } }
+    }
+  };
+
+  Plotly.newPlot('myDiv', plotData, layout, { displayModeBar: false, responsive: true });
+
 
 </script>
