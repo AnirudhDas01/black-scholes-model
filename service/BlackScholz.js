@@ -57,12 +57,4 @@ class BlackScholz {
         return part1 - part2;
     }
 }
-
-if (require.main === module) {
-    const bs = new BlackScholz(1000, 1050, 20, 6, 0.20, 0);
-    const call = bs.calculate_call();
-    const put = bs.calculate_put();
-    console.log(call, put);
-}
-
 module.exports = BlackScholz;
