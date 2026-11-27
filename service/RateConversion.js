@@ -17,6 +17,10 @@ class RateConversion {
     }
 
     normalCDF(x) {
+        if (!Number.isFinite(x)) {
+            throw new Error("Invalid input for normalCDF");
+        }
+
         const z = x;
         const absZ = Math.abs(z);
 
