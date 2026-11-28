@@ -70,33 +70,56 @@ class BlackScholz {
         return part1 - part2;
     }
 
-    generateMatrix(optionType) {
-        const call_grid_stocks = new GridGenerator(this.S, 0.5, 1.5).generate();
-        const call_grid_time_expiry = new GridGenerator(this.days, 0, 1).generate();
-        const call_option_bs = [];
+    generateMatrix(optionType = 'call', options = {}) {
+        const normalizedType = String(optionType).toLowerCase();
+        if (normalizedType !== 'call' && normalizedType !== 'put') {
+            throw new Error("optionType must be 'call' or 'put'");
+        }
 
-        for (let j = 0; j < call_grid_time_expiry.length; j++) {
-            const tYears = this.rate.daysToYears(call_grid_time_expiry[j]);
+        const {
+            minStockRatio = 0.5,
+            maxStockRatio = 1.5,
+            count = 31
+        } = options;
+
+        const gridStocks = new GridGenerator(this.S, minStockRatio, maxStockRatio, count).generate();
+        const gridTimeExpiry = new GridGenerator(this.days, 0, 1, count).generate();
+        const optionValues = [];
+
+        for (let j = 0; j < gridTimeExpiry.length; j++) {
+            const tYears = this.rate.daysToYears(gridTimeExpiry[j]);
             const row = [];
-            for (let i = 0; i < call_grid_stocks.length; i++) {
-                row.push( optionType == "call" ? this.calculate_call(call_grid_stocks[i], tYears) : this.calculate_put(call_grid_stocks[i], tYears) );
+            for (let i = 0; i < gridStocks.length; i++) {
+                const value = normalizedType === 'call'
+                    ? this.calculate_call(gridStocks[i], tYears)
+                    : this.calculate_put(gridStocks[i], tYears);
+                row.push(value);
             }
-            call_option_bs.push(row);
+            optionValues.push(row);
         }
 
         return {
-            x: call_grid_stocks,
-            y: call_grid_time_expiry,
-            z: call_option_bs
+            x: gridStocks,
+            y: gridTimeExpiry,
+            z: optionValues
         };
     }
 
-    calculate_greeks() {
-        
-    }
-
-    render() {
-        
+    render_graph(optionType = 'call', options = {}) {
+        const normalizedType = String(optionType).toLowerCase();
+        return {
+            optionType: normalizedType,
+            params: {
+                S: this.S,
+                K: this.K,
+                T_days: this.days,
+                T_years: this.T,
+                r: this.r,
+                sigma: this.sigma,
+                q: this.q
+            },
+            surface: this.generateMatrix(normalizedType, options)
+        };
     }
 }
 
