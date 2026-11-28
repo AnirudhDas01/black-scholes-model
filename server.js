@@ -18,7 +18,9 @@ app.get('/', (req,res)=>{
     app.post('/calculate', (req,res) => {
         const BsBody = req.body;
         console.log(BsBody);
-    res.status(201).json(BsBody);
+        res.render("views/index", { 
+            
+        })
     });
 
     app.post('/profile', function (req, res) {

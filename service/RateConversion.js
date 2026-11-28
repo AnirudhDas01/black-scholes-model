@@ -39,6 +39,8 @@ class RateConversion {
 
         return z >= 0 ? 1 - probability : probability;
     }
+
+
 }
 
 module.exports = RateConversion;

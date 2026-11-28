@@ -1,9 +1,11 @@
 const RateConversion = require('./RateConversion.js');
+const GridGenerator = require('./GridGenerator.js');
 
 class BlackScholz {
     rate = new RateConversion();
     S;
     K;
+    days;
     T;
     r;
     sigma;
@@ -25,6 +27,7 @@ class BlackScholz {
 
         this.S = S;
         this.K = K;
+        this.days = T;
         this.T = this.rate.daysToYears(T);
         if (this.T <= 0) {
             throw new Error("Time to expiration must be positive");
@@ -34,27 +37,62 @@ class BlackScholz {
         this.q = q;
     }
 
-    calculate_d1() {
-        const A = Math.log(this.S / this.K);
-        const B = (this.r - this.q + (this.sigma ** 2) / 2) * this.T;
-        const C = this.sigma * Math.sqrt(this.T);
+    calculate_d1(T = this.T, S = this.S) {
+        const A = Math.log(S / this.K);
+        const B = (this.r - this.q + (this.sigma ** 2) / 2) * T;
+        const C = this.sigma * Math.sqrt(T);
         return (A + B) / C;
     }
 
-    calculate_d2() {
-        return this.calculate_d1() - this.sigma * Math.sqrt(this.T);
+    calculate_d2(T = this.T, S = this.S) {
+        return this.calculate_d1(T, S) - this.sigma * Math.sqrt(T);
     }
 
-    calculate_call() {
-        const part1 = this.S * Math.exp(-this.q * this.T) * this.rate.normalCDF(this.calculate_d1());
-        const part2 = this.K * Math.exp(-this.r * this.T) * this.rate.normalCDF(this.calculate_d2());
+    calculate_call(T = this.T, S = this.S) {
+        if (T <= 0) {
+            return Math.max(S - this.K, 0);
+        }
+        const d1 = this.calculate_d1(T, S);
+        const d2 = this.calculate_d2(T, S);
+        const part1 = S * Math.exp(-this.q * T) * this.rate.normalCDF(d1);
+        const part2 = this.K * Math.exp(-this.r * T) * this.rate.normalCDF(d2);
         return part1 - part2;
     }
 
-    calculate_put() {
-        const part1 = this.K * Math.exp(-this.r * this.T) * this.rate.normalCDF(-this.calculate_d2());
-        const part2 = this.S * Math.exp(-this.q * this.T) * this.rate.normalCDF(-this.calculate_d1());
+    calculate_put(T = this.T, S = this.S) {
+        if (T <= 0) {
+            return Math.max(this.K - S, 0);
+        }
+        const d1 = this.calculate_d1(T, S);
+        const d2 = this.calculate_d2(T, S);
+        const part1 = this.K * Math.exp(-this.r * T) * this.rate.normalCDF(-d2);
+        const part2 = S * Math.exp(-this.q * T) * this.rate.normalCDF(-d1);
         return part1 - part2;
+    }
+
+    priceAt(optionType) {
+        const call_grid_stocks = new GridGenerator(this.S, 0.5, 1.5).generate();
+        const call_grid_time_expiry = new GridGenerator(this.days, 0, 1).generate();
+        const call_option_bs = [];
+
+        for (let j = 0; j < call_grid_time_expiry.length; j++) {
+            const tYears = this.rate.daysToYears(call_grid_time_expiry[j]);
+            const row = [];
+            for (let i = 0; i < call_grid_stocks.length; i++) {
+                row.push(this.calculate_call(tYears, call_grid_stocks[i]));
+            }
+            call_option_bs.push(row);
+        }
+
+        return {
+            x: call_grid_stocks,
+            y: call_grid_time_expiry,
+            z: call_option_bs
+        };
+    }
+
+    graph_render() {
     }
 }
+
 module.exports = BlackScholz;
