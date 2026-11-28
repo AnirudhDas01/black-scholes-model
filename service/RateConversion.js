@@ -16,6 +16,20 @@ class RateConversion {
         return days / 365;
     }
 
+    volitalityDecimal(sigma){ 
+        if(!Number.isFinite(sigma) || sigma < 0){ 
+            throw new Error("Invalid Sigma Provided");
+        }
+        return sigma / 100;
+    }
+
+    dividendYieldDecimal(q) {
+        if(!Number.isFinite(q) || q < 0){ 
+            throw new Error("Invalid Quotent Provided"); 
+        }
+        return q / 100;
+    }
+
     normalCDF(x) {
         if (!Number.isFinite(x)) {
             throw new Error("Invalid input for normalCDF");
@@ -38,6 +52,15 @@ class RateConversion {
         );
 
         return z >= 0 ? 1 - probability : probability;
+    }
+
+    normalPDF(x, mean = 0, std = 1){ 
+        if (std <= 0) throw new Error("Standard Deviation must be > 0"); 
+
+        const variance = std * std; 
+        const cofficient = 1 / Math.sqrt(2 * Math.PI * variance); 
+        const exponent = -((x - mean) ** 2) / (2 * variance);
+        return cofficient * Math.exp(exponent)
     }
 
 
